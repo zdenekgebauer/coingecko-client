@@ -1,0 +1,43 @@
+{
+  "name" : "zdenekgebauer/coingecko-client",
+  "description" : "Client for retrieving exchange rates from API www.coingecko.com",
+  "type" : "library",
+  "license" : "WTFPL",
+  "keywords" : [
+    "php",
+    "client",
+    "currency",
+    "exchange rate"
+  ],
+  "authors" : [
+    {
+      "name" : "Zdenek Gebauer",
+      "email" : "zdenek.gebauer@gmail.com"
+    }
+  ],
+  "minimum-stability" : "stable",
+  "prefer-stable" : true,
+  "config" : {
+    "platform" : {
+      "php" : "8.5"
+    },
+    "preferred-install" : {
+      "*" : "dist"
+    }
+  },
+  "require" : {
+    "php" : ">=8.5",
+    "ext-curl" : "*"
+  },
+  "autoload" : {
+    "psr-4" : {
+      "ZdenekGebauer\\CoinGeckoClient\\" : "src/"
+    }
+  },
+  "require-dev" : {
+    "codeception/codeception" : "^5.3",
+    "codeception/module-asserts" : "^3.3",
+    "rector/rector" : "^2.4",
+    "symplify/easy-coding-standard" : "^13.2"
+  }
+}

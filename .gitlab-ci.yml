@@ -1,0 +1,12 @@
+default:
+    image: thecodingmachine/php:8.5-v5-slim-cli
+
+cache:
+    paths:
+        - vendor/
+
+codeception:
+    stage: test
+    script:
+        - composer install --no-interaction --no-progress --prefer-dist
+        - php vendor/bin/codecept run

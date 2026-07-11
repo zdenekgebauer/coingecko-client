@@ -1,0 +1,14 @@
+parameters:
+    paths:
+        - ../src/
+        - ../tests/
+    level: max
+    phpVersion: 80500
+    tmpDir: cache/phpstan
+    bootstrapFiles:
+        - ../vendor/autoload.php
+    excludePaths:
+        analyse:
+            - ../tests/Support/_generated/
+        analyseAndScan:
+            - ../vendor/

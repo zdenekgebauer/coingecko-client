@@ -1,0 +1,79 @@
+name: coingecko
+excludes:
+    - vendor
+services:
+    appserver:
+        type: php:8.5
+        via: cli
+        scanner: false
+        composer_version: 2-latest
+        xdebug: true
+        overrides:
+            environment:
+                XDEBUG_MODE: 'off'
+tooling:
+    install:
+        description: install third party packages
+        cmd:
+            - appserver: composer install
+    php:
+        service: appserver
+        dir: /app
+    composer:
+        service: appserver
+        dir: /app
+    phpstan:
+        service: appserver
+        description: static analysis (PHPStan)
+        dir: /app
+        cmd: php /app/vendor/bin/phpstan analyze -c build/phpstan.neon --no-progress
+    phpstan-log:
+        service: appserver
+        description: static analysis (PHPStan) to build/reports/phpstan.txt
+        dir: /app
+        cmd: php /app/vendor/bin/phpstan analyze -c build/phpstan.neon --no-progress --error-format=raw > build/reports/phpstan.txt
+    rector:
+        service: appserver
+        description: rector dry-run
+        dir: /app
+        cmd: php /app/vendor/bin/rector --dry-run --no-progress-bar
+    rector-fix:
+        service: appserver
+        description: rector
+        dir: /app
+        cmd: php /app/vendor/bin/rector
+    ecs:
+        service: appserver
+        description: easy coding standards
+        dir: /app
+        cmd: php /app/vendor/bin/ecs
+    ecs-fix:
+        service: appserver
+        description: easy coding standards
+        dir: /app
+        cmd: php /app/vendor/bin/ecs --fix
+    codeception:
+        service: appserver
+        description: Run codeception
+        dir: /app
+        cmd: /app/vendor/bin/codecept
+    tests:
+        service: appserver
+        description: all tests (Codeception)
+        dir: /app
+        cmd: /app/vendor/bin/codecept run --html report-tests.html --env lando
+    tests-unit:
+        service: appserver
+        description: unit tests (Codeception)
+        dir: /app
+        cmd: /app/vendor/bin/codecept run Unit --html report-unit.html --env lando
+    tests-integration:
+        service: appserver
+        description: integration tests (Codeception)
+        dir: /app
+        cmd: /app/vendor/bin/codecept run Integration --html report-integration.html --env lando
+    coverage:
+        service: appserver
+        description: code coverage (Codeception)
+        dir: /app
+        cmd: XDEBUG_MODE=coverage /app/vendor/bin/codecept run --html report-coverage.html --coverage-html --coverage-text --env lando

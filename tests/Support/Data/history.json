@@ -1,0 +1,11 @@
+{
+    "id": "bitcoin",
+    "symbol": "btc",
+    "name": "Bitcoin",
+    "market_data": {
+        "current_price": {
+            "czk": 1000000.5,
+            "usd": 42000.25
+        }
+    }
+}

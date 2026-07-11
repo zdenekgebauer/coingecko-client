@@ -1,0 +1,11 @@
+# generally ignored files
+*.bak
+*.log
+
+/.idea/
+/.lando.local.yml
+/build/*.bat
+/build/cache/
+/build/reports/
+/composer.lock
+/vendor/
