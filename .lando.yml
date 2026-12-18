@@ -3,7 +3,7 @@ excludes:
     - vendor
 services:
     appserver:
-        type: php:8.5
+        type: php:8.6
         via: cli
         scanner: false
         composer_version: 2-latest
@@ -11,6 +11,9 @@ services:
         overrides:
             environment:
                 XDEBUG_MODE: 'off'
+events:
+    post-start:
+        - appserver: php /app/build/check-wsl.php
 tooling:
     install:
         description: install third party packages
@@ -22,11 +25,21 @@ tooling:
     composer:
         service: appserver
         dir: /app
+    dependency-analyser:
+        service: appserver
+        description: composer.json dependencies against their usage in code (composer-dependency-analyser)
+        dir: /app
+        cmd: php /app/vendor/bin/composer-dependency-analyser
+    infection:
+        service: appserver
+        description: mutation testing (Infection), details in build/reports/infection.txt
+        dir: /app
+        cmd: php -d xdebug.mode=coverage /app/vendor/bin/infection --threads=max --no-progress --show-mutations=0
     phpstan:
         service: appserver
         description: static analysis (PHPStan)
         dir: /app
-        cmd: php /app/vendor/bin/phpstan analyze -c build/phpstan.neon --no-progress
+        cmd: php /app/vendor/bin/phpstan analyze -c build/phpstan.neon --no-progress --error-format=raw
     phpstan-log:
         service: appserver
         description: static analysis (PHPStan) to build/reports/phpstan.txt
@@ -41,17 +54,17 @@ tooling:
         service: appserver
         description: rector
         dir: /app
-        cmd: php /app/vendor/bin/rector
+        cmd: php /app/vendor/bin/rector --no-progress-bar
     ecs:
         service: appserver
         description: easy coding standards
         dir: /app
-        cmd: php /app/vendor/bin/ecs
+        cmd: php /app/vendor/bin/ecs check --no-progress-bar
     ecs-fix:
         service: appserver
         description: easy coding standards
         dir: /app
-        cmd: php /app/vendor/bin/ecs --fix
+        cmd: php /app/vendor/bin/ecs check --fix --no-progress-bar
     codeception:
         service: appserver
         description: Run codeception

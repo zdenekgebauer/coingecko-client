@@ -2,7 +2,7 @@
   "name" : "zdenekgebauer/coingecko-client",
   "description" : "Client for retrieving exchange rates from API www.coingecko.com",
   "type" : "library",
-  "license" : "WTFPL",
+  "license" : "MIT",
   "keywords" : [
     "php",
     "client",
@@ -19,14 +19,18 @@
   "prefer-stable" : true,
   "config" : {
     "platform" : {
-      "php" : "8.5"
+      "php" : "8.4"
     },
     "preferred-install" : {
       "*" : "dist"
-    }
+    },
+    "allow-plugins" : {
+      "infection/extension-installer" : true
+    },
+    "sort-packages" : true
   },
   "require" : {
-    "php" : ">=8.5",
+    "php" : ">=8.4",
     "ext-curl" : "*"
   },
   "autoload" : {
@@ -35,9 +39,15 @@
     }
   },
   "require-dev" : {
-    "codeception/codeception" : "^5.3",
+    "codeception/codeception" : "^5.4",
     "codeception/module-asserts" : "^3.3",
-    "rector/rector" : "^2.4",
-    "symplify/easy-coding-standard" : "^13.2"
+    "infection/codeception-adapter" : "^0.4",
+    "infection/infection" : "^0.35",
+    "phpstan/phpstan" : "^2.4",
+    "phpstan/phpstan-deprecation-rules" : "^2.0",
+    "phpstan/phpstan-strict-rules" : "^2.1",
+    "rector/rector" : "^2.9",
+    "shipmonk/composer-dependency-analyser" : "^1.8",
+    "symplify/easy-coding-standard" : "^13.3"
   }
 }

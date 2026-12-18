@@ -170,7 +170,6 @@ class Client
     }
 
     /**
-     *
      * @throws Exception
      *
      * @return array<string, Rate>
@@ -188,7 +187,6 @@ class Client
     }
 
     /**
-     *
      * @throws Exception
      *
      * @return array<string, Rate>

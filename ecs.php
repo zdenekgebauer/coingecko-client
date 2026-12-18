@@ -30,17 +30,17 @@ return ECSConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withPreparedSets(psr12: true)
-    ->withSpacesLevel(22)
-    ->withArrayLevel(9)
-    ->withControlStructuresLevel(14)
-    ->withDocblockLevel(11)
-    ->withPhpCsFixerSets(php85Migration: true)
+    // withRules() replaces the rule list, the levels append to it, so it must come first
     ->withRules([
         BlankLineBetweenImportGroupsFixer::class,
         DeclareStrictTypesFixer::class,
         NoUnusedImportsFixer::class,
         OrderedImportsFixer::class,
     ])
+    ->withSpacesLevel(22)
+    ->withArrayLevel(8)
+    ->withControlStructuresLevel(21)
+    ->withDocblockLevel(39)
     ->withConfiguredRule(NoExtraBlankLinesFixer::class, [
         'tokens' => ['extra'],
     ])
@@ -120,9 +120,6 @@ return ECSConfig::configure()
             NotOperatorWithSuccessorSpaceFixer::class,
             StandaloneLinePromotedPropertyFixer::class,
             __DIR__ . '/tests/Support/_generated',
-            LineLengthSniff::class => [
-                __DIR__ . '/tests/',
-            ],
         ]
     )
     ->withParallel()

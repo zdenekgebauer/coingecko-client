@@ -1,0 +1,28 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": [
+            "src"
+        ]
+    },
+    "testFramework": "codeception",
+    "testFrameworkOptions": "Unit",
+    "tmpDir": "build/cache/infection",
+    "logs": {
+        "text": "build/reports/infection.txt",
+        "html": "build/reports/infection.html",
+        "summary": "build/reports/infection-summary.txt"
+    },
+    "minMsi": 100,
+    "minCoveredMsi": 100,
+    // every ignore below is an equivalent mutant, the behaviour stays the same
+    "mutators": {
+        "@default": true,
+        "CastString": {
+            "ignore": [
+                // PHP casts an array key to int or string by itself, so the key ends up the same
+                "ZdenekGebauer\\CoinGeckoClient\\Client::buildRates"
+            ]
+        }
+    }
+}

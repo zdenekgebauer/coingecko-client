@@ -45,13 +45,21 @@ class ClientTest extends Unit
         );
     }
 
+    public function testDecodeNonArrayResponseIsTruncated(): void
+    {
+        $client = $this->clientReturning('"' . str_repeat('a', 150) . '"');
+
+        $this->tester->expectThrowable(
+            new Exception('Unexpected response: "' . str_repeat('a', 99)),
+            static function () use ($client): void {
+                $client->getRate(Currency::BTC);
+            },
+        );
+    }
+
     public function testDemoApiKeySendsHeader(): void
     {
-        $client = new Client('CG-demo-key');
-
-        $headers = new \ReflectionProperty(Client::class, 'headers')->getValue($client);
-        self::assertIsArray($headers);
-        self::assertContains('x-cg-demo-api-key: CG-demo-key', $headers);
+        $this->tester->assertSame(['x-cg-demo-api-key: CG-demo-key'], self::headers(new Client('CG-demo-key')));
     }
 
     public function testGetRateCurrent(): void
@@ -94,17 +102,29 @@ class ClientTest extends Unit
         );
     }
 
+    public function testGetRateHistoricalUrl(): void
+    {
+        $urls = [];
+        $client = $this->clientReturning(self::fixture('history.json'), $urls);
+
+        $client->getRate(Currency::BTC, FiatCurrency::USD, new \DateTimeImmutable('2023-12-31'));
+        $this->tester->assertSame(['https://api.coingecko.com/api/v3/coins/bitcoin/history?date=31-12-2023'], $urls);
+    }
+
     public function testGetRatesCurrentMultiple(): void
     {
-        $fetchCount = 0;
-        $client = $this->clientReturning(self::fixture('simple_price.json'), $fetchCount);
+        $urls = [];
+        $client = $this->clientReturning(self::fixture('simple_price.json'), $urls);
 
         $rates = $client->getRates(Currency::BTC, [FiatCurrency::CZK, FiatCurrency::USD]);
 
         $this->tester->assertEquals(['czk', 'usd'], array_keys($rates));
         $this->tester->assertSame(1234567.89, $rates['czk']->rate);
         $this->tester->assertSame(54321.12, $rates['usd']->rate);
-        $this->tester->assertEquals(1, $fetchCount);
+        $this->tester->assertSame(
+            ['https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=czk%2Cusd'],
+            $urls,
+        );
     }
 
     public function testGetRatesEmptyCurrencies(): void
@@ -141,6 +161,31 @@ class ClientTest extends Unit
                 $client->getRate(Currency::BTC);
             },
         );
+    }
+
+    public function testInvalidResponseIsTruncated(): void
+    {
+        $client = $this->clientReturning(str_repeat('x', 150));
+
+        $this->tester->expectThrowable(
+            new Exception('Cannot parse response: ' . str_repeat('x', 100)),
+            static function () use ($client): void {
+                $client->getRate(Currency::BTC);
+            },
+        );
+    }
+
+    public function testNoApiKeySendsNoHeader(): void
+    {
+        $this->tester->assertSame([], self::headers(new Client()));
+        $this->tester->assertSame([], self::headers(new Client('')));
+    }
+
+    public function testNullRateDoesNotHideOtherRates(): void
+    {
+        $client = $this->clientReturning(self::fixture('simple_price_null_rate.json'));
+
+        $this->tester->assertSame(54321.12, $client->getRate(Currency::BTC, FiatCurrency::USD)->rate);
     }
 
     public function testNullRateIsSkipped(): void
@@ -185,6 +230,7 @@ class ClientTest extends Unit
 
         $client->getRate(Currency::BTC);
         $this->tester->assertStringStartsWith('https://pro-api.coingecko.com/api/v3/', $capturedUrl);
+        $this->tester->assertSame(['x-cg-pro-api-key: secret-key'], self::headers($client));
     }
 
     public function testRejectsNonFiatCurrency(): void
@@ -212,10 +258,14 @@ class ClientTest extends Unit
         );
     }
 
-    private function clientReturning(string $response, int &$fetchCount = 0): Client
+    /** @param list<string> $urls receives every requested URL */
+    private function clientReturning(string $response, array &$urls = []): Client
     {
-        return new class($response, $fetchCount) extends Client {
-            public function __construct(private readonly string $response, private int &$fetchCount)
+        return new class($response, $urls) extends Client {
+            /**
+             * @param list<string> $urls
+             */
+            public function __construct(private readonly string $response, private array &$urls)
             {
                 parent::__construct();
             }
@@ -223,7 +273,7 @@ class ClientTest extends Unit
             #[\Override]
             protected function curlExec(string $url): string
             {
-                $this->fetchCount++;
+                $this->urls[] = $url;
                 return $this->response;
             }
         };
@@ -234,5 +284,10 @@ class ClientTest extends Unit
         $path = codecept_data_dir($name);
         $content = is_string($path) ? file_get_contents($path) : false;
         return $content === false ? '' : $content;
+    }
+
+    private static function headers(Client $client): mixed
+    {
+        return new \ReflectionProperty(Client::class, 'headers')->getValue($client);
     }
 }

@@ -7,8 +7,10 @@ API documentation: https://docs.coingecko.com/reference/introduction
 
 ## Requirements
 
-- PHP >= 8.5
+- PHP 8.4 or newer, tested on PHP 8.4, 8.5 and 8.6
 - `ext-curl`
+
+No runtime dependencies beyond that.
 
 ## Installation
 
@@ -99,6 +101,17 @@ Both enums are curated subsets and can be extended by adding cases.
 - Rate limiting (HTTP 429) is surfaced as an `Exception`; retry/backoff is left to
   the caller.
 
+The public endpoint allows roughly 5–15 requests per minute. Pause between requests
+when fetching several coins:
+
+```php
+foreach (Currency::cases() as $coin) {
+    $rates = $client->getRates($coin, [FiatCurrency::CZK, FiatCurrency::USD]);
+    // ... use $rates
+    sleep(8);
+}
+```
+
 ## Known problem
 
 Rates are stored as `float`. For the supported coins quoted in fiat this is fine,
@@ -120,14 +133,32 @@ consider handling the raw JSON numbers as strings instead.
 ## Testing
 
 - `Unit` suite — fully offline, uses fixtures.
-- `Integration` suite — **calls the live CoinGecko API** over the network; on rate
-  limit (HTTP 429) or connection errors the test skips instead of failing.
+- `Integration` suite — **calls the live CoinGecko API** over the network and runs only in the
+  `lando` environment (`--env lando`); on rate limit (HTTP 429) or connection errors the test
+  skips instead of failing.
+
+## Development
+
+Local environment runs on [Lando](https://lando.dev/) (Docker, PHP 8.6 + xdebug):
 
 ```bash
-vendor/bin/codecept run Unit          # offline
-vendor/bin/codecept run Integration   # hits the real API
+lando start                # start the environment
+lando install              # install dependencies
+lando tests                # run both test suites
+lando tests-unit           # offline Unit suite
+lando tests-integration    # Integration suite, hits the real API
+lando coverage             # test suites with code coverage
+lando dependency-analyser  # composer.json against the packages and extensions used in src/
+lando ecs                  # coding standards (lando ecs-fix to apply)
+lando infection            # mutation testing, requires 100 % MSI
+lando phpstan              # static analysis, level max
+lando rector               # modernization dry-run (lando rector-fix to apply)
 ```
 
-## Licence
+## Changelog
 
-Released under the [WTFPL license](copying.txt) http://www.wtfpl.net/about/.
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

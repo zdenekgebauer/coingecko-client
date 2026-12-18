@@ -1,9 +1,14 @@
+includes:
+    - ../vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - ../vendor/phpstan/phpstan-strict-rules/rules.neon
 parameters:
     paths:
         - ../src/
         - ../tests/
     level: max
-    phpVersion: 80500
+    phpVersion:
+        min: 80400
+        max: 80699
     tmpDir: cache/phpstan
     bootstrapFiles:
         - ../vendor/autoload.php

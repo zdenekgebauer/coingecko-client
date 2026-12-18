@@ -22,7 +22,6 @@ class ClientTest extends Unit
             $rates = new Client()->getRates(Currency::BTC, [FiatCurrency::CZK, FiatCurrency::USD]);
         } catch (Exception $exception) {
             self::markTestSkipped('Live API unavailable: ' . $exception->getMessage());
-            return;
         }
 
         self::assertSame(['czk', 'usd'], array_keys($rates));

@@ -1,10 +1,18 @@
 # generally ignored files
+Thumbs.db
 *.bak
+*.DS_Store
 *.log
+*.tmp
 
 /.idea/
 /.lando.local.yml
+/archiv/
 /build/*.bat
+/build/*.php
+!/build/check-wsl.php
+/build/*.ps1
+/build/*.sh
 /build/cache/
 /build/reports/
 /composer.lock

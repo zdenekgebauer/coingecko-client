@@ -22,7 +22,7 @@ use Tests\Support\_generated\IntegrationTesterActions;
  * @method void pause($vars = [])
  *
  * @SuppressWarnings(PHPMD)
-*/
+ */
 class IntegrationTester extends Actor
 {
     use IntegrationTesterActions;

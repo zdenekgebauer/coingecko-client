@@ -22,7 +22,7 @@ use Tests\Support\_generated\UnitTesterActions;
  * @method void pause($vars = [])
  *
  * @SuppressWarnings(PHPMD)
-*/
+ */
 class UnitTester extends Actor
 {
     use UnitTesterActions;
