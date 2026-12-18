@@ -3,8 +3,8 @@
 *.php text eol=lf
 .editorconfig export-ignore
 .gitattributes export-ignore
+.github export-ignore
 .gitignore export-ignore
-.gitlab-ci.yml export-ignore
 .lando.yml export-ignore
 build export-ignore
 codeception*.yml export-ignore
